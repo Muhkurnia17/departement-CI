@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Pengajuan Improvement</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #007bff; /* Biru cerah */
+            --secondary-color: #6c757d; /* Abu-abu gelap */
+            --success-color: #28a745; /* Hijau */
+            --warning-color: #ffc107; /* Kuning */
+            --info-color: #17a2b8; /* Biru muda/cyan untuk tombol baru */
+            --background-light: #f8f9fa; 
+            --background-card: #ffffff; 
+            --text-dark: #343a40; 
+            --text-muted: #6c757d; 
+            --border-color: #e9ecef; 
+            --shadow-light: rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 960px; 
+            margin: 30px auto;
+            background: var(--background-card);
+            padding: 40px 50px; 
+            border-radius: 12px; 
+            box-shadow: 0 6px 20px var(--shadow-light); 
+            position: relative;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 600; 
+            font-size: 2.2em; 
+        }
+
+        h2 {
+            color: var(--text-dark);
+            text-align: center;
+            margin-top: 40px;
+            margin-bottom: 25px;
+            font-weight: 600;
+            font-size: 1.6em;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        h2::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 0;
+            width: 60px;
+            height: 3px;
+            background-color: var(--primary-color);
+            border-radius: 2px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px; 
+        }
+
+        label {
+            display: block;
+            font-weight: 600; 
+            margin-bottom: 8px;
+            color: var(--text-dark);
+            font-size: 0.95em;
+        }
+
+        input[type="text"],
+        textarea,
+        input[type="date"] {
+            width: 100%;
+            padding: 12px 15px; 
+            border: 1px solid var(--border-color); 
+            border-radius: 8px; 
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95em;
+            color: var(--text-dark);
+            transition: all 0.3s ease; 
+            background-color: var(--background-light); 
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        input[type="date"]:focus {
+            border-color: var(--primary-color); 
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25); 
+            outline: none;
+            background-color: var(--background-card);
+        }
+
+        textarea {
+            resize: vertical; 
+            min-height: 80px;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid var(--border-color);
+            margin: 40px 0;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap; 
+            justify-content: center;
+            gap: 15px; 
+            margin-top: 40px;
+            margin-bottom: 20px;
+        }
+
+        .button-group button,
+        .button-group a {
+            padding: 12px 25px; 
+            border: none;
+            border-radius: 8px; 
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            color: white;
+            text-decoration: none;
+            display: inline-flex; 
+            align-items: center; 
+            justify-content: center;
+            gap: 8px; 
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            min-width: 160px; 
+        }
+
+        .button-group #saveButton {
+            background-color: var(--primary-color);
+        }
+        .button-group #saveButton:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        .button-group #handoverButton {
+            background-color: var(--warning-color);
+            color: var(--text-dark); 
+        }
+        .button-group #handoverButton:hover {
+            background-color: #e0a800;
+            transform: translateY(-2px);
+        }
+        
+        .button-group #onProsesButton {
+            background-color: var(--success-color);
+        }
+        .button-group #onProsesButton:hover {
+            background-color: #218838;
+            transform: translateY(-2px);
+        }
+
+        /* Tombol Progres Baru */
+        .button-group #progresAktualButton {
+            background-color: var(--info-color); /* Menggunakan warna info (cyan) */
+        }
+        .button-group #progresAktualButton:hover {
+            background-color: #117a8b;
+            transform: translateY(-2px);
+        }
+
+        .back-button {
+            display: block; 
+            width: fit-content; 
+            margin: 30px auto 0 auto; 
+            padding: 10px 25px;
+            background-color: var(--secondary-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.95em;
+            font-weight: 500;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        .back-button:hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        /* Responsiveness */
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px;
+                margin: 20px auto;
+            }
+            .button-group {
+                flex-direction: column; 
+                align-items: stretch; 
+            }
+            .button-group button,
+            .button-group a {
+                min-width: unset; 
+            }
+        }
+
+    </style>
+</head>
+<body>
+ 
+<div class="container">
+    <h1>Detail Pengajuan Improvement</h1>
+ 
+    <div class="form-section">
+        <h2><i class="fas fa-clipboard-list"></i> Data Proyek</h2>
+        <div id="project-data">
+            <div class="form-group">
+                <label for="judul">Judul Improvement:</label>
+                <input type="text" id="judul">
+            </div>
+            <div class="form-group">
+                <label for="nama">Nama Pengaju:</label>
+                <input type="text" id="nama">
+            </div>
+            <div class="form-group">
+                <label for="pic_name">Nama PIC:</label>
+                <input type="text" id="pic_name">
+            </div>
+            <div class="form-group">
+                <label for="machine_area">Nama Mesin / Area:</label>
+                <input type="text" id="machine_area">
+            </div>
+            <div class="form-group">
+                <label for="departemen">Departemen/Line:</label>
+                <input type="text" id="departemen">
+            </div>
+            <div class="form-group">
+                <label for="lokasi">Lokasi:</label>
+                <input type="text" id="lokasi">
+            </div>
+            <div class="form-group">
+                <label for="deskripsi">Deskripsi Masalah Utama:</label>
+                <textarea id="deskripsi" rows="5"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="tujuan">Tujuan Perbaikan:</label>
+                <textarea id="tujuan" rows="3"></textarea>
+            </div>
+        </div>
+    </div>
+ 
+    <hr>
+ 
+    <div class="form-section">
+        <h2><i class="far fa-clock"></i> Waktu Pengerjaan Proyek (Rencana/Selesai)</h2>
+        <p style="text-align: center; color: var(--text-muted); font-style: italic; margin-bottom: 25px;">Ini adalah tanggal Rencana Mulai dan Rencana Selesai dari setiap tahap.</p>
+        <div class="form-group">
+            <label for="waktu_pengajuan">Waktu Pengajuan (Mulai Proyek):</label>
+            <input type="date" id="waktu_pengajuan">
+        </div>
+        <div class="form-group">
+            <label for="waktu_proses_pengajuan">Waktu Proses Pengajuan (Selesai):</label>
+            <input type="date" id="waktu_proses_pengajuan">
+        </div>
+        <div class="form-group">
+            <label for="waktu_ondiskusi">Waktu On Diskusi (Selesai):</label>
+            <input type="date" id="waktu_ondiskusi">
+        </div>
+        
+        <div class="form-group">
+            <label for="waktu_reset_analisa_mulai">Waktu Reset dan Analisa (Mulai):</label>
+            <input type="date" id="waktu_reset_analisa_mulai">
+        </div>
+        <div class="form-group">
+            <label for="waktu_reset_analisa_selesai">Waktu Reset dan Analisa (Selesai):</label>
+            <input type="date" id="waktu_reset_analisa_selesai">
+        </div>
+ 
+        <div class="form-group">
+            <label for="waktu_perancangan_mulai">Waktu Perancangan (Mulai):</label>
+            <input type="date" id="waktu_perancangan_mulai">
+        </div>
+        <div class="form-group">
+            <label for="waktu_perancangan_selesai">Waktu Perancangan (Selesai):</label>
+            <input type="date" id="waktu_perancangan_selesai">
+        </div>
+ 
+        <div class="form-group">
+            <label for="waktu_pengadaan_barang_mulai">Waktu Pengadaan Barang (Mulai):</label>
+            <input type="date" id="waktu_pengadaan_barang_mulai">
+        </div>
+        <div class="form-group">
+            <label for="waktu_pengadaan_barang_selesai">Waktu Pengadaan Barang (Selesai):</label>
+            <input type="date" id="waktu_pengadaan_barang_selesai">
+        </div>
+        <div class="form-group">
+            <label for="waktu_pengerjaan_mulai">Waktu Pengerjaan (Mulai):</label>
+            <input type="date" id="waktu_pengerjaan_mulai">
+        </div>
+        <div class="form-group">
+            <label for="waktu_pengerjaan_selesai">Waktu Pengerjaan (Selesai):</label>
+            <input type="date" id="waktu_pengerjaan_selesai">
+        </div>
+        <div class="form-group">
+            <label for="waktu_trial_mulai">Waktu Trial (Mulai):</label>
+            <input type="date" id="waktu_trial_mulai">
+        </div>
+        <div class="form-group">
+            <label for="waktu_trial_selesai">Waktu Trial (Selesai):</label>
+            <input type="date" id="waktu_trial_selesai">
+        </div>
+        <div class="form-group">
+            <label for="waktu_evaluasi">Waktu Evaluasi (Selesai):</label>
+            <input type="date" id="waktu_evaluasi">
+        </div>
+        <div class="form-group">
+            <label for="waktu_selesai">Waktu Selesai (Final):</label>
+            <input type="date" id="waktu_selesai">
+        </div>
+    </div>
+ 
+    <div class="button-group">
+        <button id="saveButton"><i class="fas fa-save"></i> Simpan Perubahan</button>
+        <a id="progresAktualButton" href="#"><i class="fas fa-calendar-check"></i> Progres Aktual</a>
+        <button id="handoverButton"><i class="fas fa-file-export"></i> Buat Handover Form</button>
+        <button id="onProsesButton"><i class="fas fa-chart-line"></i> Lihat Timeline</button>
+    </div>
+ 
+    <a href="daftar-antrian.html" class="back-button"><i class="fas fa-arrow-left"></i> Kembali ke Daftar Antrian</a>
+</div>
+ 
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const params = new URLSearchParams(window.location.search);
+        const index = params.get('index');
+ 
+        if (index === null) {
+            window.location.href = 'daftar-antrian.html';
+            return;
+        }
+ 
+        let improvements = JSON.parse(localStorage.getItem('improvementRequests')) || [];
+        let improvement = improvements[index];
+ 
+        if (!improvement) {
+            window.location.href = 'daftar-antrian.html';
+            return;
+        }
+ 
+        // --- FUNGSI UTAMA: MENGAMBIL DATA DARI FORM ---
+        function getImprovementData() {
+            return {
+                judul: document.getElementById('judul').value,
+                nama: document.getElementById('nama').value,
+                departemen: document.getElementById('departemen').value,
+                pic: document.getElementById('pic_name').value,
+                lokasi: document.getElementById('lokasi').value,
+                namaMesin: document.getElementById('machine_area').value,
+                deskripsi: document.getElementById('deskripsi').value,
+                tujuan: document.getElementById('tujuan').value,
+                
+                tglMulai: document.getElementById('waktu_pengerjaan_mulai').value,
+                tglSelesai: document.getElementById('waktu_pengerjaan_selesai').value
+            };
+        }
+        // --------------------------------------------------
+ 
+        // Memuat data saat halaman dimuat
+        document.getElementById('judul').value = improvement.judul || '';
+        document.getElementById('nama').value = improvement.nama || '';
+        document.getElementById('departemen').value = improvement.departemen || '';
+        document.getElementById('lokasi').value = improvement.lokasi || '';
+        document.getElementById('pic_name').value = improvement.pic || '';
+        document.getElementById('machine_area').value = improvement.namaMesin || '';
+        document.getElementById('deskripsi').value = improvement.deskripsi || '';
+        document.getElementById('tujuan').value = improvement.tujuan || '';
+ 
+        // Tampilkan data tanggal rencana jika sudah ada
+        const loadTimelineData = (data, prefix = '') => {
+            const fields = [
+                'waktu_pengajuan', 'waktu_proses_pengajuan', 'waktu_ondiskusi', 
+                'waktu_reset_analisa_mulai', 'waktu_reset_analisa_selesai', 
+                'waktu_perancangan_mulai', 'waktu_perancangan_selesai', 
+                'waktu_pengadaan_barang_mulai', 'waktu_pengadaan_barang_selesai', 
+                'waktu_pengerjaan_mulai', 'waktu_pengerjaan_selesai', 
+                'waktu_trial_mulai', 'waktu_trial_selesai', 'waktu_evaluasi', 
+                'waktu_selesai'
+            ];
+            fields.forEach(field => {
+                const elementId = prefix + field;
+                const value = data[field] || '';
+                const element = document.getElementById(elementId);
+                if (element) {
+                    element.value = value;
+                }
+            });
+        };
+
+        if (improvement.timeline) {
+            loadTimelineData(improvement.timeline); // Memuat data rencana
+        }
+        
+        // --- EVENT LISTENER TOMBOL ---
+ 
+        // 1. Simpan Perubahan
+        document.getElementById('saveButton').addEventListener('click', function() {
+            const currentData = getImprovementData();
+ 
+            // Perbarui data utama (SEMUA BIDANG EDITABLE)
+            improvements[index].judul = currentData.judul;
+            improvements[index].nama = currentData.nama; 
+            improvements[index].departemen = currentData.departemen;
+            improvements[index].lokasi = currentData.lokasi;
+            improvements[index].pic = currentData.pic;
+            improvements[index].namaMesin = currentData.namaMesin;
+            improvements[index].deskripsi = currentData.deskripsi;
+            improvements[index].tujuan = currentData.tujuan;
+            
+            // Perbarui Timeline (Rencana/Selesai)
+            const timeline = {
+                waktu_pengajuan: document.getElementById('waktu_pengajuan').value,
+                waktu_proses_pengajuan: document.getElementById('waktu_proses_pengajuan').value,
+                waktu_ondiskusi: document.getElementById('waktu_ondiskusi').value,
+                
+                waktu_reset_analisa_mulai: document.getElementById('waktu_reset_analisa_mulai').value,
+                waktu_reset_analisa_selesai: document.getElementById('waktu_reset_analisa_selesai').value,
+                
+                waktu_perancangan_mulai: document.getElementById('waktu_perancangan_mulai').value,
+                waktu_perancangan_selesai: document.getElementById('waktu_perancangan_selesai').value,
+ 
+                waktu_pengadaan_barang_mulai: document.getElementById('waktu_pengadaan_barang_mulai').value,
+                waktu_pengadaan_barang_selesai: document.getElementById('waktu_pengadaan_barang_selesai').value,
+                
+                waktu_pengerjaan_mulai: document.getElementById('waktu_pengerjaan_mulai').value,
+                waktu_pengerjaan_selesai: document.getElementById('waktu_pengerjaan_selesai').value,
+                waktu_trial_mulai: document.getElementById('waktu_trial_mulai').value,
+                waktu_trial_selesai: document.getElementById('waktu_trial_selesai').value,
+                waktu_evaluasi: document.getElementById('waktu_evaluasi').value,
+                waktu_selesai: document.getElementById('waktu_selesai').value,
+            };
+            improvements[index].timeline = timeline;
+            localStorage.setItem('improvementRequests', JSON.stringify(improvements));
+            alert('Data proyek berhasil disimpan!');
+        });
+ 
+        // 2. Progres Aktual (BARU)
+        document.getElementById('progresAktualButton').addEventListener('click', function(e) {
+            e.preventDefault();
+            // Mengarahkan ke halaman progres-aktual.html dan mengirim index proyek
+            window.location.href = `progres-aktual.html?index=${index}`;
+        });
+
+        // 3. Buat Handover Form
+        document.getElementById('handoverButton').addEventListener('click', function() {
+            const dataToPass = getImprovementData();
+            
+            const queryParams = new URLSearchParams({
+                judul: dataToPass.judul,
+                nama: dataToPass.nama,
+                departemen: dataToPass.departemen,
+                pic: dataToPass.pic,
+                lokasi: dataToPass.lokasi,
+                namaMesin: dataToPass.namaMesin,
+                deskripsi: dataToPass.deskripsi,
+                tujuan: dataToPass.tujuan,
+                tglMulai: dataToPass.tglMulai,
+                tglSelesai: dataToPass.tglSelesai
+            }).toString();
+ 
+            window.location.href = `handover-improvement.html?${queryParams}`;
+        });
+ 
+        // 4. Lihat Timeline
+        document.getElementById('onProsesButton').addEventListener('click', function() {
+            window.location.href = `timeline-proyek.html?index=${index}`;
+        });
+    });
+</script>
+
+</body>
+</html>

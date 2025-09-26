@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timeline Proyek | Improvement</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script> <style>
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --background-light: #f8f9fa;
+            --background-card: #ffffff;
+            --text-dark: #343a40;
+            --shadow-light: rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px; 
+            margin: 30px auto;
+            background: var(--background-card);
+            padding: 40px 50px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px var(--shadow-light);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 2.2em;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 5px;
+            margin-bottom: 30px;
+            font-weight: 400;
+            font-size: 1.2em;
+            color: var(--secondary-color);
+        }
+
+        #chartContainer {
+            margin: 30px 0;
+            height: 700px; 
+            min-height: 500px;
+        }
+
+        .back-button {
+            display: block;
+            width: fit-content;
+            margin: 30px auto 0 auto;
+            padding: 10px 25px;
+            background-color: var(--secondary-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.95em;
+            font-weight: 500;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        .back-button:hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px;
+            }
+            #chartContainer {
+                height: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+ 
+<div class="container">
+    <h1 id="projectTitle">Timeline Proyek</h1>
+    <h2 id="projectStatus">Loading...</h2>
+ 
+    <div id="chartContainer">
+        <canvas id="timelineChart"></canvas>
+    </div>
+ 
+    <a id="backToDetail" href="#" class="back-button"><i class="fas fa-arrow-left"></i> Kembali ke Detail Proyek</a>
+</div>
+ 
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const params = new URLSearchParams(window.location.search);
+        const index = params.get('index');
+ 
+        if (index === null) {
+            window.location.href = 'daftar-antrian.html';
+            return;
+        }
+ 
+        let improvements = JSON.parse(localStorage.getItem('improvementRequests')) || [];
+        let improvement = improvements[index];
+ 
+        if (!improvement) {
+            window.location.href = 'daftar-antrian.html';
+            return;
+        }
+        
+        // Atur tombol kembali
+        document.getElementById('backToDetail').href = `detail-pengajuan.html?index=${index}`;
+ 
+        // Tampilkan Judul Proyek
+        document.getElementById('projectTitle').textContent = `Timeline: ${improvement.judul || 'Proyek Tanpa Judul'}`;
+        document.getElementById('projectStatus').textContent = `Diajukan oleh: ${improvement.nama || 'Tidak Diketahui'} | PIC: ${improvement.pic || 'Tidak Diketahui'}`;
+
+        const timelineData = improvement.timeline || {};
+        
+        // --- 1. DEFINISIKAN TAHAPAN PROYEK DAN DATA TANGGAL ---
+        const phases = [
+            { label: 'Pengajuan', startKey: 'waktu_pengajuan', endKey: 'waktu_proses_pengajuan' },
+            { label: 'Proses Awal', startKey: 'waktu_proses_pengajuan', endKey: 'waktu_ondiskusi' },
+            { label: 'On Diskusi', startKey: 'waktu_ondiskusi', endKey: 'waktu_reset_analisa_mulai' },
+            { label: 'Reset & Analisa', startKey: 'waktu_reset_analisa_mulai', endKey: 'waktu_reset_analisa_selesai' },
+            { label: 'Perancangan', startKey: 'waktu_perancangan_mulai', endKey: 'waktu_perancangan_selesai' },
+            { label: 'Pengadaan Barang', startKey: 'waktu_pengadaan_barang_mulai', endKey: 'waktu_pengadaan_barang_selesai' },
+            { label: 'Pengerjaan', startKey: 'waktu_pengerjaan_mulai', endKey: 'waktu_pengerjaan_selesai' },
+            { label: 'Trial', startKey: 'waktu_trial_mulai', endKey: 'waktu_trial_selesai' },
+            // PERBAIKAN: Tahap Evaluasi dan Selesai sekarang memiliki endKey sendiri 
+            // Agar bisa tampil walaupun hanya ada satu tanggal (Durasi 0.5 hari)
+            { label: 'Evaluasi', startKey: 'waktu_evaluasi', endKey: null }, // Kita akan hitung endMs sendiri
+            { label: 'Selesai', startKey: 'waktu_selesai', endKey: null } // Kita akan hitung endMs sendiri
+        ];
+
+        // --- 2. PREPARASI DATA UNTUK CHART.JS ---
+        
+        const labels = phases.map(p => p.label); 
+        const colors = [
+            '#007bff', '#17a2b8', '#ffc107', '#28a745', '#dc3545', 
+            '#6f42c1', '#fd7e14', '#20c997', '#6c757d', '#343a40', '#343a40'
+        ];
+
+        const chartData = [];
+        const ONE_DAY_MS = 1000 * 60 * 60 * 24;
+        const MIN_DURATION_MS = 0.5 * ONE_DAY_MS; // Durasi minimum 12 jam (0.5 hari)
+
+        // FIX: Fungsi pembantu untuk mengkonversi tanggal ke milisekon
+        const dateToMs = (dateStr) => {
+            if (!dateStr || dateStr.trim() === '') return null;
+            // Penting: Pastikan format tanggal (YYYY-MM-DD) dikonversi dengan benar
+            const date = new Date(dateStr + 'T00:00:00'); // Tambahkan waktu 00:00:00 agar tidak terpengaruh timezone
+            // Cek apakah hasil konversi adalah tanggal valid
+            if (isNaN(date.getTime())) return null;
+            return date.getTime();
+        };
+
+        // Kumpulkan semua tanggal valid dan temukan tanggal awal dan akhir total proyek
+        const allDateTimes = [];
+        for (const key in timelineData) {
+            const ms = dateToMs(timelineData[key]);
+            if (ms !== null) {
+                allDateTimes.push(ms);
+            }
+        }
+                            
+        if (allDateTimes.length === 0) {
+            document.getElementById('projectStatus').textContent = 'Tidak ada data tanggal yang cukup untuk membuat grafik timeline.';
+            document.getElementById('chartContainer').innerHTML = '<p style="text-align: center; margin-top: 50px; font-size: 1.1em;">Mohon lengkapi kolom waktu pengerjaan proyek di halaman detail.</p>';
+            return;
+        }
+
+        const projectStartTime = Math.min(...allDateTimes);
+        const projectEndTime = Math.max(...allDateTimes);
+        const totalProjectDays = (projectEndTime - projectStartTime) / ONE_DAY_MS;
+
+        // Menentukan interval (jarak antar label tanggal di sumbu X)
+        const dateInterval = totalProjectDays <= 7 ? 1 : (totalProjectDays <= 30 ? 7 : 14); 
+        
+        // Memproses setiap fase
+        phases.forEach((phase, i) => {
+            let startMs = dateToMs(timelineData[phase.startKey]);
+            let endMs = phase.endKey ? dateToMs(timelineData[phase.endKey]) : null;
+
+            // Logika untuk Tahap Biasa (Start dan End Key ada)
+            if (phase.endKey && startMs !== null && endMs !== null && startMs <= endMs) {
+                
+                let durationDays = (endMs - startMs) / ONE_DAY_MS;
+                if (durationDays === 0) durationDays = 0.5; // Durasi minimum
+
+                chartData.push({
+                    x: [startMs, endMs], 
+                    y: phase.label,
+                    backgroundColor: colors[i % colors.length],
+                    durationDays: durationDays
+                });
+
+            // Logika untuk Tahap Khusus (Evaluasi/Selesai) yang hanya memiliki Tanggal Mulai (startKey)
+            } else if (!phase.endKey && startMs !== null) {
+                // Gunakan Tanggal Mulai (startMs) sebagai titik awal dan tambahkan durasi minimum
+                endMs = startMs + MIN_DURATION_MS; 
+                
+                // Jika tahap ini adalah Selesai, kita pastikan endMs tidak melewati batas akhir proyek 
+                // (untuk kasus hanya 1 tanggal yang diisi)
+                if (phase.label === 'Selesai') {
+                    endMs = Math.max(endMs, startMs + MIN_DURATION_MS);
+                }
+
+                chartData.push({
+                    x: [startMs, endMs], 
+                    y: phase.label,
+                    backgroundColor: colors[i % colors.length], // Warna yang berbeda untuk tahap akhir (index 8 & 9)
+                    durationDays: 0.5 // Durasi tetap 0.5 hari di tooltip
+                });
+            }
+        });
+
+        // Hentikan proses jika tidak ada data yang valid untuk grafik
+        if (chartData.length === 0) {
+            document.getElementById('projectStatus').textContent = 'Tidak ada durasi tahapan yang valid untuk membuat grafik timeline.';
+            document.getElementById('chartContainer').innerHTML = '<p style="text-align: center; margin-top: 50px; font-size: 1.1em;">Harap pastikan minimal satu tahap memiliki tanggal diisi di halaman detail.</p>';
+            return;
+        }
+
+        // --- 3. INISIASI CHART.JS ---
+
+        const ctx = document.getElementById('timelineChart').getContext('2d');
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Durasi Tahapan Proyek',
+                    data: chartData.map(d => ({ x: d.x, y: d.y, durationDays: d.durationDays })), 
+                    backgroundColor: chartData.map(d => d.backgroundColor),
+                    borderColor: 'white',
+                    borderWidth: 1,
+                    barPercentage: 0.8,
+                    categoryPercentage: 0.9,
+                }]
+            },
+            options: {
+                indexAxis: 'y', 
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false 
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const duration = context.dataset.data[context.dataIndex].durationDays;
+                                const startMs = context.dataset.data[context.dataIndex].x[0];
+                                const endMs = context.dataset.data[context.dataIndex].x[1];
+                                
+                                // Gunakan tanggal yang asli diisi user untuk start
+                                const startDateStr = timelineData[phases[context.dataIndex].startKey];
+                                const startDate = startDateStr ? new Date(startDateStr + 'T00:00:00').toLocaleDateString('id-ID') : 'N/A';
+                                
+                                // Jika tahap Evaluasi/Selesai, tanggal selesainya sama dengan tanggal mulainya
+                                let endDate;
+                                if (!phases[context.dataIndex].endKey) {
+                                    endDate = startDate; // Tanggal akhir = tanggal mulai untuk titik waktu
+                                } else {
+                                    endDate = new Date(endMs).toLocaleDateString('id-ID');
+                                }
+
+                                return [
+                                    `${context.label}`,
+                                    `Mulai: ${startDate}`,
+                                    `Selesai: ${endDate}`,
+                                    `Durasi: ${duration.toFixed(1)} Hari`
+                                ];
+                            },
+                            title: function(context) {
+                                return context.label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        type: 'time', 
+                        time: {
+                            unit: 'day',
+                            displayFormats: {
+                                day: 'd MMM' 
+                            },
+                            tooltipFormat: 'd MMM yyyy'
+                        },
+                        min: projectStartTime,
+                        // Tambah 1 hari agar label terakhir selalu terlihat dan grafik tidak terpotong
+                        max: projectEndTime + ONE_DAY_MS, 
+                        position: 'top',
+                        title: {
+                            display: true,
+                            text: 'Waktu Proyek (Tanggal)',
+                            font: {
+                                size: 14,
+                                weight: '600'
+                            }
+                        },
+                        ticks: {
+                            stepSize: dateInterval 
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Tahapan Proyek',
+                            font: {
+                                size: 14,
+                                weight: '600'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

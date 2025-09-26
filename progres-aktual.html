@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progres Aktual Proyek</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #007bff; 
+            --secondary-color: #6c757d; 
+            --success-color: #28a745; 
+            --info-color: #17a2b8;
+            --background-light: #f8f9fa; 
+            --background-card: #ffffff; 
+            --text-dark: #343a40; 
+            --border-color: #e9ecef; 
+            --shadow-light: rgba(0, 0, 0, 0.08);
+            --compare-color: #ff6384; /* Warna baru untuk tombol perbandingan (Merah Muda) */
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 700px; 
+            margin: 30px auto;
+            background: var(--background-card);
+            padding: 40px; 
+            border-radius: 12px; 
+            box-shadow: 0 6px 20px var(--shadow-light); 
+        }
+
+        h1 {
+            color: var(--info-color);
+            text-align: center;
+            margin-bottom: 5px;
+            font-weight: 700; 
+            font-size: 2em; 
+        }
+        
+        h2 {
+            text-align: center;
+            margin-top: 5px;
+            margin-bottom: 30px;
+            font-weight: 400;
+            font-size: 1.1em;
+            color: var(--secondary-color);
+        }
+
+        .form-group {
+            margin-bottom: 25px; 
+            padding: 15px; 
+            border: 1px solid #dee2e6; 
+            border-radius: 6px;
+            background-color: #f8f9fa;
+        }
+
+        .form-group-keterangan { 
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        label {
+            display: block;
+            font-weight: 600; 
+            margin-bottom: 8px;
+            color: var(--text-dark);
+            font-size: 0.95em;
+        }
+        
+        .form-group-keterangan label {
+            font-weight: 400; 
+            color: var(--secondary-color);
+            font-style: italic;
+        }
+
+        input[type="date"],
+        textarea {
+            width: 100%;
+            padding: 12px 15px; 
+            border: 1px solid var(--border-color); 
+            border-radius: 8px; 
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95em;
+            color: var(--text-dark);
+            transition: all 0.3s ease; 
+            background-color: var(--background-card); 
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        input[type="date"]:focus,
+        textarea:focus {
+            border-color: var(--primary-color); 
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25); 
+            outline: none;
+        }
+        
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 40px;
+        }
+
+        .button-group button, .button-group a {
+            padding: 12px 25px; 
+            border: none;
+            border-radius: 8px; 
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            color: white;
+            text-decoration: none;
+            display: inline-flex; 
+            align-items: center; 
+            justify-content: center;
+            gap: 8px; 
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        #saveActualButton {
+            background-color: var(--success-color);
+        }
+        #saveActualButton:hover {
+            background-color: #218838;
+            transform: translateY(-2px);
+        }
+
+        #compareTimelineButton {
+            background-color: var(--compare-color);
+        }
+        #compareTimelineButton:hover {
+            background-color: #cc4c68;
+            transform: translateY(-2px);
+        }
+
+        #backButton {
+            background-color: var(--secondary-color);
+        }
+        #backButton:hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        /* Responsiveness */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+ 
+<div class="container">
+    <h1 id="pageTitle"><i class="fas fa-tasks"></i> Catat Progres Aktual</h1>
+    <h2 id="projectTitle">Loading Proyek...</h2>
+    <p style="text-align: center; color: var(--text-muted); font-style: italic; margin-bottom: 30px;">Isi tanggal realisasi dan keterangan detail pengerjaan setiap tahapan.</p>
+
+    <div id="actual-progress-form">
+        
+        <div class="form-group">
+            <label for="waktu_pengajuan_progres">Tanggal Realisasi Pengajuan:</label>
+            <input type="date" id="waktu_pengajuan_progres">
+            <div class="form-group-keterangan">
+                <label for="keterangan_pengajuan">Keterangan Progres:</label>
+                <textarea id="keterangan_pengajuan" rows="3" placeholder="Contoh: Proposal draft diserahkan ke tim R&D."></textarea>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="waktu_proses_pengajuan_progres">Tanggal Realisasi Proses Pengajuan:</label>
+            <input type="date" id="waktu_proses_pengajuan_progres">
+            <div class="form-group-keterangan">
+                <label for="keterangan_proses_pengajuan">Keterangan Progres:</label>
+                <textarea id="keterangan_proses_pengajuan" rows="3" placeholder="Contoh: Proposal telah disetujui Manajer."></textarea>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="waktu_ondiskusi_progres">Tanggal Realisasi On Diskusi:</label>
+            <input type="date" id="waktu_ondiskusi_progres">
+            <div class="form-group-keterangan">
+                <label for="keterangan_ondiskusi">Keterangan Progres:</label>
+                <textarea id="keterangan_ondiskusi" rows="3" placeholder="Contoh: Rapat kickoff dilaksanakan, tim PIC dan Engineer hadir."></textarea>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="waktu_reset_analisa_progres">Tanggal Realisasi Reset & Analisa:</label>
+            <input type="date" id="waktu_reset_analisa_progres">
+            <div class="form-group-keterangan">
+                <label for="keterangan_reset_analisa">Keterangan Progres:</label>
+                <textarea id="keterangan_reset_analisa" rows="3" placeholder="Contoh: Root cause analysis selesai. Ditemukan kegagalan sensor X."></textarea>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="waktu_perancangan_progres">Tanggal Realisasi Perancangan:</label>
+            <input type="date" id="waktu_perancangan_progres">
+            <div class="form-group-keterangan">
+                <label for="keterangan_perancangan">Keterangan Progres:</label>
+                <textarea id="keterangan_perancangan" rows="3" placeholder="Contoh: Design 2D dan 3D telah diverifikasi oleh QA."></textarea>
+            </div>
+        </div>
+ 
+        <div class="form-group">
+            <label for="waktu_pengadaan_barang_progres">Tanggal Realisasi Pengadaan Barang:</label>
+            <input type="date" id="waktu_pengadaan_barang_progres">
+            <div class="form-group-keterangan">
+                <label for="keterangan_pengadaan_barang">Keterangan Progres:</label>
+                <textarea id="keterangan_pengadaan_barang" rows="3" placeholder="Contoh: Semua komponen utama (Sensor X dan PLC) sudah tiba."></textarea>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="waktu_pengerjaan_progres">Tanggal Realisasi Pengerjaan:</label>
+            <input type="date" id="waktu_pengerjaan_progres">
+            <div class="form-group-keterangan">
+                <label for="keterangan_pengerjaan">Keterangan Progres:</label>
+                <textarea id="keterangan_pengerjaan" rows="3" placeholder="Contoh: Pemasangan komponen fisik 80%. Wiring dan program PLC dimulai."></textarea>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="waktu_trial_progres">Tanggal Realisasi Trial:</label>
+            <input type="date" id="waktu_trial_progres">
+            <div class="form-group-keterangan">
+                <label for="keterangan_trial">Keterangan Progres:</label>
+                <textarea id="keterangan_trial" rows="3" placeholder="Contoh: Trial pertama lolos dengan efisiensi 95%."></textarea>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="waktu_evaluasi_progres">Tanggal Realisasi Evaluasi:</label>
+            <input type="date" id="waktu_evaluasi_progres">
+            <div class="form-group-keterangan">
+                <label for="keterangan_evaluasi">Keterangan Progres:</label>
+                <textarea id="keterangan_evaluasi" rows="3" placeholder="Contoh: Final report dan perhitungan ROI telah diserahkan."></textarea>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="waktu_selesai_progres">Tanggal Realisasi Selesai:</label>
+            <input type="date" id="waktu_selesai_progres">
+            <div class="form-group-keterangan">
+                <label for="keterangan_selesai">Keterangan Progres:</label>
+                <textarea id="keterangan_selesai" rows="3" placeholder="Contoh: Proyek resmi ditutup dan serah terima ke tim produksi."></textarea>
+            </div>
+        </div>
+    </div>
+ 
+    <div class="button-group">
+        <button id="saveActualButton"><i class="fas fa-save"></i> Simpan Progres Aktual</button>
+        <button id="compareTimelineButton"><i class="fas fa-exchange-alt"></i> Lihat Timeline Perbandingan</button>
+        <a id="backButton" href="#"><i class="fas fa-arrow-left"></i> Kembali ke Detail</a>
+    </div>
+</div>
+ 
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const params = new URLSearchParams(window.location.search);
+        const index = params.get('index');
+ 
+        if (index === null) {
+            window.location.href = 'daftar-antrian.html';
+            return;
+        }
+ 
+        let improvements = JSON.parse(localStorage.getItem('improvementRequests')) || [];
+        let improvement = improvements[index];
+ 
+        if (!improvement) {
+            window.location.href = 'daftar-antrian.html';
+            return;
+        }
+
+        // Set judul proyek dan tombol kembali
+        document.getElementById('projectTitle').textContent = improvement.judul || 'Proyek Tanpa Judul';
+        document.getElementById('backButton').href = `detail-pengajuan.html?index=${index}`;
+
+        // Daftar kunci untuk TANGGAL Progres Aktual
+        const actualProgressDateKeys = [
+            'waktu_pengajuan_progres', 'waktu_proses_pengajuan_progres', 'waktu_ondiskusi_progres', 
+            'waktu_reset_analisa_progres', 'waktu_perancangan_progres', 
+            'waktu_pengadaan_barang_progres', 'waktu_pengerjaan_progres', 
+            'waktu_trial_progres', 'waktu_evaluasi_progres', 
+            'waktu_selesai_progres'
+        ];
+        
+        // Daftar kunci untuk KETERANGAN Progres Aktual
+        const actualProgressKeteranganKeys = [
+            'keterangan_pengajuan', 'keterangan_proses_pengajuan', 'keterangan_ondiskusi', 
+            'keterangan_reset_analisa', 'keterangan_perancangan', 
+            'keterangan_pengadaan_barang', 'keterangan_pengerjaan', 
+            'keterangan_trial', 'keterangan_evaluasi', 
+            'keterangan_selesai'
+        ];
+        
+        // Memuat data progres aktual yang sudah tersimpan
+        const loadActualData = () => {
+            const actualData = improvement.progressActual || {};
+            
+            // Muat Tanggal
+            actualProgressDateKeys.forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    element.value = actualData[key] || '';
+                }
+            });
+
+            // Muat Keterangan
+            actualProgressKeteranganKeys.forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    element.value = actualData[key] || '';
+                }
+            });
+        };
+        loadActualData();
+
+        // Menyimpan data progres aktual
+        document.getElementById('saveActualButton').addEventListener('click', function() {
+            let actualData = improvement.progressActual || {};
+
+            // Simpan Tanggal
+            actualProgressDateKeys.forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    actualData[key] = element.value;
+                }
+            });
+
+            // Simpan Keterangan
+            actualProgressKeteranganKeys.forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    actualData[key] = element.value;
+                }
+            });
+
+            // Simpan ke properti progressActual
+            improvements[index].progressActual = actualData;
+            localStorage.setItem('improvementRequests', JSON.stringify(improvements));
+            alert('Progres aktual dan keterangan berhasil disimpan!');
+        });
+        
+        // 2. Lihat Timeline Perbandingan (BARU)
+        document.getElementById('compareTimelineButton').addEventListener('click', function() {
+            // Mengarahkan ke halaman baru dan mengirim index proyek
+            window.location.href = `timeline-perbandingan.html?index=${index}`;
+        });
+    });
+</script>
+
+</body>
+</html>

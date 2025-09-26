@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timeline Perbandingan Rencana vs Aktual</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #007bff; /* Rencana */
+            --actual-color: #ff6384; /* Aktual */
+            --secondary-color: #6c757d; 
+            --background-light: #f8f9fa;
+            --background-card: #ffffff;
+            --text-dark: #343a40;
+            --shadow-light: rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px; 
+            margin: 30px auto;
+            background: var(--background-card);
+            padding: 40px 50px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px var(--shadow-light);
+        }
+
+        h1 {
+            color: var(--actual-color);
+            text-align: center;
+            margin-bottom: 5px;
+            font-weight: 700;
+            font-size: 2.4em;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 5px;
+            margin-bottom: 30px;
+            font-weight: 400;
+            font-size: 1.2em;
+            color: var(--secondary-color);
+        }
+
+        #chartContainer {
+            margin: 30px 0;
+            height: 900px; 
+            min-height: 600px;
+        }
+
+        .legend-info {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+        .legend-info span {
+            display: inline-block;
+            margin: 0 15px;
+            font-weight: 600;
+        }
+        .legend-info .dot {
+            height: 12px;
+            width: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+
+        .back-button {
+            display: block;
+            width: fit-content;
+            margin: 30px auto 0 auto;
+            padding: 10px 25px;
+            background-color: var(--secondary-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.95em;
+            font-weight: 500;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        .back-button:hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px;
+            }
+            #chartContainer {
+                height: 700px;
+            }
+        }
+    </style>
+</head>
+<body>
+ 
+<div class="container">
+    <h1>Timeline Perbandingan (Rencana vs Aktual)</h1>
+    <h2 id="projectTitle">Loading...</h2>
+    
+    <div class="legend-info">
+        <span><span class="dot" style="background-color: var(--primary-color);"></span> Rencana/Target</span>
+        <span><span class="dot" style="background-color: var(--actual-color);"></span> Progres Aktual</span>
+    </div>
+ 
+    <div id="chartContainer">
+        <canvas id="comparisonChart"></canvas>
+    </div>
+ 
+    <a id="backToDetail" href="#" class="back-button"><i class="fas fa-arrow-left"></i> Kembali ke Progres Aktual</a>
+</div>
+ 
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const params = new URLSearchParams(window.location.search);
+        const index = params.get('index');
+ 
+        if (index === null) {
+            window.location.href = 'daftar-antrian.html';
+            return;
+        }
+ 
+        let improvements = JSON.parse(localStorage.getItem('improvementRequests')) || [];
+        let improvement = improvements[index];
+ 
+        if (!improvement) {
+            window.location.href = 'daftar-antrian.html';
+            return;
+        }
+        
+        // Atur tombol kembali
+        document.getElementById('backToDetail').href = `progres-aktual.html?index=${index}`;
+ 
+        // Tampilkan Judul Proyek
+        document.getElementById('projectTitle').textContent = `Proyek: ${improvement.judul || 'Proyek Tanpa Judul'}`;
+
+        const planData = improvement.timeline || {}; // Data Rencana (dari detail-pengajuan.html)
+        const actualData = improvement.progressActual || {}; // Data Aktual (dari progres-aktual.html)
+        
+        const ONE_DAY_MS = 1000 * 60 * 60 * 24;
+        const MIN_DURATION_MS = 0.5 * ONE_DAY_MS; 
+        
+        // --- 1. Struktur Kunci Perbandingan ---
+        const comparisonPhases = [
+            { label: 'Pengajuan', planStartKey: 'waktu_pengajuan', planEndKey: 'waktu_proses_pengajuan', actualKey: 'waktu_pengajuan_progres', keteranganKey: 'keterangan_pengajuan' },
+            { label: 'Proses Pengajuan', planStartKey: 'waktu_proses_pengajuan', planEndKey: 'waktu_ondiskusi', actualKey: 'waktu_proses_pengajuan_progres', keteranganKey: 'keterangan_proses_pengajuan' },
+            { label: 'On Diskusi', planStartKey: 'waktu_ondiskusi', planEndKey: 'waktu_reset_analisa_mulai', actualKey: 'waktu_ondiskusi_progres', keteranganKey: 'keterangan_ondiskusi' },
+            
+            { label: 'Riset & Analisa', planStartKey: 'waktu_reset_analisa_mulai', planEndKey: 'waktu_reset_analisa_selesai', actualKey: 'waktu_reset_analisa_progres', keteranganKey: 'keterangan_reset_analisa' },
+            { label: 'Perancangan', planStartKey: 'waktu_perancangan_mulai', planEndKey: 'waktu_perancangan_selesai', actualKey: 'waktu_perancangan_progres', keteranganKey: 'keterangan_perancangan' },
+            { label: 'Pengadaan Barang', planStartKey: 'waktu_pengadaan_barang_mulai', planEndKey: 'waktu_pengadaan_barang_selesai', actualKey: 'waktu_pengadaan_barang_progres', keteranganKey: 'keterangan_pengadaan_barang' },
+            { label: 'Pengerjaan', planStartKey: 'waktu_pengerjaan_mulai', planEndKey: 'waktu_pengerjaan_selesai', actualKey: 'waktu_pengerjaan_progres', keteranganKey: 'keterangan_pengerjaan' },
+            { label: 'Trial', planStartKey: 'waktu_trial_mulai', planEndKey: 'waktu_trial_selesai', actualKey: 'waktu_trial_progres', keteranganKey: 'keterangan_trial' },
+            
+            { label: 'Evaluasi', planStartKey: 'waktu_evaluasi', planEndKey: null, actualKey: 'waktu_evaluasi_progres', keteranganKey: 'keterangan_evaluasi' }, 
+            { label: 'Selesai Proyek', planStartKey: 'waktu_selesai', planEndKey: null, actualKey: 'waktu_selesai_progres', keteranganKey: 'keterangan_selesai' }, 
+        ];
+        
+        // --- 2. Fungsi Pembantu Konversi Tanggal ---
+        const dateToMs = (dateStr) => {
+            if (!dateStr || dateStr.trim() === '') return null;
+            // Penting: Menggunakan format ISO 8601 YYYY-MM-DDT00:00:00 untuk menghindari masalah zona waktu
+            const date = new Date(dateStr + 'T00:00:00'); 
+            if (isNaN(date.getTime())) return null;
+            return date.getTime();
+        };
+
+        // --- 3. PREPARASI DATA UNTUK CHART.JS ---
+        
+        const chartData = [];
+        const chartLabels = []; 
+        const allDateTimes = [];
+        let rowCount = 0;
+        let chart; // Definisikan variabel chart di scope atas
+
+        comparisonPhases.forEach((phase) => {
+            const planStartMs = dateToMs(planData[phase.planStartKey]);
+            let planEndMs = phase.planEndKey ? dateToMs(planData[phase.planEndKey]) : null;
+            const actualMs = dateToMs(actualData[phase.actualKey]);
+            const actualKeterangan = actualData[phase.keteranganKey] || 'Belum ada keterangan.';
+
+            let isPlanPlotted = false;
+            let isActualPlotted = false;
+
+            // 1. Plot Rencana (Target)
+            if (planStartMs !== null) {
+                let durationDays;
+
+                if (phase.planEndKey === null || planEndMs === null || planStartMs === planEndMs) {
+                    // Milestone Rencana (atau Rencana hanya punya start date)
+                    planEndMs = planStartMs + MIN_DURATION_MS;
+                    durationDays = 0.5;
+                } else if (planStartMs < planEndMs) {
+                    // Durasi Rencana
+                    durationDays = (planEndMs - planStartMs) / ONE_DAY_MS;
+                } else {
+                    // Tanggal Rencana tidak valid (End < Start), lewati plotting Rencana
+                    planEndMs = null;
+                    durationDays = 0;
+                }
+
+                if (durationDays > 0) {
+                    chartData.push({
+                        x: [planStartMs, planEndMs], 
+                        y: `${phase.label} (Rencana)`,
+                        backgroundColor: 'var(--primary-color)',
+                        durationDays: durationDays,
+                        type: 'Rencana',
+                        keterangan: null,
+                        isMilestone: durationDays === 0.5 
+                    });
+                    chartLabels.push(`${phase.label} (Rencana)`);
+                    rowCount++;
+                    isPlanPlotted = true;
+                }
+            }
+            
+            // 2. Plot Aktual (Realitas) - Selalu dianggap Milestone
+            if (actualMs !== null) {
+                // Milestone Aktual
+                const actualEndMs = actualMs + MIN_DURATION_MS;
+                chartData.push({
+                    x: [actualMs, actualEndMs], 
+                    y: `${phase.label} (Aktual)`,
+                    backgroundColor: 'var(--actual-color)',
+                    durationDays: 0.5,
+                    type: 'Aktual',
+                    keterangan: actualKeterangan, 
+                    isMilestone: true
+                });
+                chartLabels.push(`${phase.label} (Aktual)`);
+                rowCount++;
+                isActualPlotted = true;
+            }
+            
+            // Kumpulkan semua tanggal yang terplot untuk menentukan skala grafik
+            if(isPlanPlotted && planStartMs) {
+                allDateTimes.push(planStartMs);
+                if (planEndMs) allDateTimes.push(planEndMs);
+            }
+            if(isActualPlotted && actualMs) {
+                allDateTimes.push(actualMs);
+                allDateTimes.push(actualMs + MIN_DURATION_MS);
+            }
+        });
+
+
+        if (chartData.length === 0 || allDateTimes.length === 0) {
+            document.getElementById('projectTitle').textContent = 'Tidak ada data Rencana maupun Aktual yang cukup untuk membuat grafik.';
+            document.getElementById('chartContainer').innerHTML = '<p style="text-align: center; margin-top: 50px; font-size: 1.1em; color: var(--secondary-color);">Mohon lengkapi kolom waktu di halaman **Detail Pengajuan** dan **Progres Aktual**.</p>';
+            return;
+        }
+        
+        // Tentukan batas waktu grafik
+        const minTime = Math.min(...allDateTimes.filter(t => t));
+        const maxTime = Math.max(...allDateTimes.filter(t => t));
+        const projectStartTime = new Date(minTime).setHours(0, 0, 0, 0); 
+        const projectEndTime = new Date(maxTime).setHours(23, 59, 59, 999); 
+        const totalProjectDays = (projectEndTime - projectStartTime) / ONE_DAY_MS;
+
+        const dateInterval = totalProjectDays <= 7 ? 1 : (totalProjectDays <= 30 ? 7 : 14);
+
+        // Atur ulang tinggi chart
+        const dynamicHeight = Math.max(600, rowCount * 50); 
+        document.getElementById('chartContainer').style.height = `${dynamicHeight}px`;
+
+        // --- 4. INISIASI CHART.JS ---
+
+        const ctx = document.getElementById('comparisonChart').getContext('2d');
+        
+        // Hancurkan chart lama jika ada, untuk mencegah bug
+        if (chart) {
+            chart.destroy();
+        }
+
+        chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    label: 'Timeline Rencana/Aktual',
+                    data: chartData.map(d => ({ 
+                        x: d.x, 
+                        y: d.y, 
+                        durationDays: d.durationDays, 
+                        type: d.type,
+                        keterangan: d.keterangan,
+                        isMilestone: d.isMilestone
+                    })), 
+                    backgroundColor: chartData.map(d => d.backgroundColor),
+                    borderColor: 'white',
+                    borderWidth: 1,
+                    barPercentage: 0.8,
+                    categoryPercentage: 0.9,
+                }]
+            },
+            options: {
+                indexAxis: 'y', 
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false 
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const dataItem = context.dataset.data[context.dataIndex];
+                                const type = dataItem.type;
+                                const duration = dataItem.durationDays;
+                                const startMs = dataItem.x[0];
+                                const endMs = dataItem.x[1];
+                                
+                                const startDate = new Date(startMs).toLocaleDateString('id-ID');
+                                
+                                // Tentukan tanggal Selesai di tooltip
+                                let endDate;
+                                if (dataItem.isMilestone || duration <= 0.5) {
+                                    endDate = startDate; 
+                                } else {
+                                    // Selesaikan pada akhir hari sebelumnya agar durasi hari penuh pas
+                                    endDate = new Date(endMs).toLocaleDateString('id-ID'); 
+                                }
+                                
+                                const lines = [
+                                    `${context.label.split('(')[0].trim()} (${type})`,
+                                    `Mulai: ${startDate}`,
+                                    ...(!dataItem.isMilestone ? [`Selesai: ${endDate}`] : []), 
+                                    `Durasi: ${duration.toFixed(1)} Hari`
+                                ];
+
+                                // Tambahkan Keterangan hanya untuk data Aktual
+                                if (type === 'Aktual' && dataItem.keterangan) {
+                                    lines.push('---');
+                                    const maxLen = 40;
+                                    let ket = dataItem.keterangan;
+                                    let result = [];
+                                    while (ket.length > maxLen) {
+                                        let splitIndex = ket.lastIndexOf(' ', maxLen);
+                                        if (splitIndex === -1 || splitIndex < 20) splitIndex = maxLen;
+                                        result.push(ket.substring(0, splitIndex));
+                                        ket = ket.substring(splitIndex).trim();
+                                    }
+                                    result.push(ket);
+                                    
+                                    lines.push('Keterangan Progres:');
+                                    lines.push(...result.filter(r => r.length > 0)); 
+                                }
+                                
+                                return lines;
+                            },
+                            title: function(context) {
+                                return context.label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        type: 'time', 
+                        time: {
+                            unit: 'day',
+                            displayFormats: {
+                                day: 'd MMM' 
+                            },
+                            tooltipFormat: 'd MMM yyyy'
+                        },
+                        // Penentuan min dan max yang lebih solid
+                        min: projectStartTime,
+                        max: projectEndTime + ONE_DAY_MS, 
+                        position: 'top',
+                        title: {
+                            display: true,
+                            text: 'Waktu Proyek (Tanggal)',
+                            font: {
+                                size: 14,
+                                weight: '600'
+                            }
+                        },
+                        ticks: {
+                            stepSize: dateInterval 
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            font: {
+                                size: 11 
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Tahapan Proyek',
+                            font: {
+                                size: 14,
+                                weight: '600'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
